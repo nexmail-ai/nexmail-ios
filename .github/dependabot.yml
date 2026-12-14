@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # New versions wait a week, in case one turns out to be malicious.
+    cooldown:
+      default-days: 7
+    groups:
+      all:
+        patterns: ['*']

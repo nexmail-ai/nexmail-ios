@@ -1,0 +1,46 @@
+name: Release
+
+# Swift Package Manager reads the tag itself, so a tag is live the moment it is
+# pushed. This tests it and writes the GitHub release.
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: The tag is this version, and is on main
+        run: |
+          version="$(sed -nE 's/^let sdkVersion = "(.*)"/\1/p' Sources/NexmailPush/Engine.swift)"
+          [ "$version" = "$TAG" ] || { echo "The code says $version, the tag says $TAG"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+        env:
+          TAG: ${{ github.ref_name }}
+      - run: swift test
+      - run: xcodebuild build -scheme nexmail-ios-Package -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$TAG" --repo "$REPO" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
