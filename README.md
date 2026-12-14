@@ -2,8 +2,7 @@
 
 App push through nexmail. iOS 15 and later, Xcode 16 and later, no dependencies.
 
-Not released yet: the package is not published, and push is not open to every
-nexmail account.
+Early release: push is not open to every nexmail account yet.
 
 ## Set up
 
