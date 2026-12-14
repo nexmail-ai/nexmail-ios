@@ -1,0 +1,22 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+Pods/
+
+# Never commit keys or provider files
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+*.env
+.env*
+GoogleService-Info.plist
+google-services.json
+*service-account*.json
+
+# An Xcode project holds the Apple team of whoever opened it
+*.xcodeproj/
+*.pbxproj
