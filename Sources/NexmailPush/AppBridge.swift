@@ -16,9 +16,7 @@ final class AppBridge: NSObject {
     init(engine: Engine) {
         self.engine = engine
         super.init()
-        let center = UNUserNotificationCenter.current()
-        previous = center.delegate
-        center.delegate = self
+        takeTaps()
         let notices = NotificationCenter.default
         notices.addObserver(self, selector: #selector(becameActive),
                             name: UIApplication.didBecomeActiveNotification, object: nil)
@@ -29,6 +27,13 @@ final class AppBridge: NSObject {
         // iOS gives a token whether or not notifications are allowed yet.
         UIApplication.shared.registerForRemoteNotifications()
         Task { await refresh() }
+    }
+
+    func takeTaps() {
+        let center = UNUserNotificationCenter.current()
+        guard center.delegate !== self else { return }
+        previous = center.delegate
+        center.delegate = self
     }
 
     @objc private func becameActive() {

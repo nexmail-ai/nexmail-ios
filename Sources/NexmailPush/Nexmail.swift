@@ -26,15 +26,28 @@ public enum Nexmail {
     @MainActor
     public static func initialize(appKey: String, clearsBadge: Bool = true) {
         guard engine.start(appKey: appKey) else { return }
-        attach()
+        start()
         app?.clearsBadge = clearsBadge
     }
 
-    /// Only for an app that learns its app key after launch, as one in Flutter
-    /// does: call it in `application(_:didFinishLaunchingWithOptions:)`, so a tap
-    /// that starts the app waits for `initialize`.
+    /// Only for an app that learns its app key after launch, as one in Flutter or
+    /// React Native does: call it in `application(_:didFinishLaunchingWithOptions:)`,
+    /// so a tap that starts the app waits for `initialize`.
+    ///
+    /// Calling it again takes taps back from a `UNUserNotificationCenter` delegate
+    /// that was set since, which still gets every push that is not ours.
+    ///
+    /// - Parameter picksUpToken: Whether to read the push token from the app
+    ///   delegate, so the app need not pass it to `didRegister(deviceToken:)`.
     @MainActor
-    public static func attach() {
+    public static func attach(picksUpToken: Bool = false) {
+        // Before the app asks iOS for its token.
+        if picksUpToken { TokenCallbacks.add(to: UIApplication.shared.delegate) }
+        if app != nil { app?.takeTaps() } else { start() }
+    }
+
+    @MainActor
+    private static func start() {
         if app == nil { app = AppBridge(engine: engine) }
     }
 
